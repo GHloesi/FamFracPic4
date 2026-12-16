@@ -2,7 +2,7 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bilderrätsel · Nah dran!</title>
+<title>Bilderrätsel · Watt-isses?</title>
 <style>
 	* {
 		box-sizing: border-box
@@ -417,10 +417,153 @@
 			grid-template-rows: minmax(0, 1fr)
 		}
 	}
+
+	.credit {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 7px;
+		font-size: 12px;
+		color: #605b73
+	}
+
+	.credit button,
+	#game .credit button {
+		border-radius: 50%;
+		font: italic bold 21px Georgia;
+		width: 34px;
+		height: 34px;
+		min-height: 34px;
+		padding: 0;
+		color: white;
+		background: #5341d8
+	}
+
+	#entry {
+		margin-top: 0
+	}
+
+	#entry .credit button {
+		margin: 0
+	}
+
+	#game header {
+		justify-content: flex-start
+	}
+
+	#game .credit {
+		margin-left: auto
+	}
+
+	dialog {
+		background: #fffaf0;
+		color: #242441;
+		border: none;
+		border-radius: 22px;
+		width: min(92vw, 440px);
+		padding: 20px;
+		max-height: 85dvh;
+		overflow: auto
+	}
+
+	dialog::backdrop {
+		background: #1e173e99
+	}
+
+	dialog li {
+		margin: 7px 0
+	}
+
+	dialog ol {
+		padding-left: 22px
+	}
+
+	dialog footer {
+		margin-top: 16px;
+		border-top: 1px solid #ddd6cf;
+		padding-top: 12px;
+		font-size: 14px
+	}
+
+	#chat {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		flex-wrap: wrap;
+		margin: 3px 0
+	}
+
+	#chat button {
+		padding: 5px 9px;
+		min-height: 32px;
+		font-size: 13px
+	}
+
+	#chat .on {
+		background: #136b50;
+		color: white
+	}
+
+	#voiceNote {
+		font-size: 12px;
+		color: #494466
+	}
+
+	@media(max-width:520px) {
+		#game header button {
+			font-size: 12px;
+			padding: 5px
+		}
+
+		#game .credit {
+			gap: 3px;
+			font-size: 11px
+		}
+
+		#game header {
+			gap: 3px
+		}
+	}
+
+	@media(max-height:460px) and (min-width:650px) {
+		#game.running {
+			display: grid;
+			grid-template-columns: 1fr auto;
+			grid-template-rows: auto auto 1fr auto
+		}
+
+		.running #chat {
+			max-width: 325px
+		}
+
+		.running #play {
+			grid-column: 1/-1;
+			grid-row: 3
+		}
+
+		.running #result,
+		.running #manage {
+			grid-column: 1/-1
+		}
+	}
 </style>
 <div id="recover" hidden><span id="reason"></span> <button id="retry" class="primary">Raum reaktivieren</button></div>
-<main id="entry"><span id="badge">DAS FAMILIEN-BILDERRÄTSEL</span>
-	<h1>Nah dran<span style="color:#e9613c">!</span></h1>
+<dialog id="about" aria-labelledby="how">
+	<button id="closeInfo" style="float:right" aria-label="Schließen">✕</button>
+	<h2 id="how">So geht’s</h2>
+	<ol>
+		<li>Raum öffnen und auf den Code tippen, um den Link zu kopieren. Das erste Gerät bleibt im Spiel.</li>
+		<li>Foto wählen und starten. Beim Freirubbeln mit dem Finger Details zeigen. Alternativ gibt es Zoom und Kacheln.</li>
+		<li>Tipps eintippen oder laut raten. Die Person mit dem Foto tippt auf den richtigen Tipp oder Namen und bestätigt.</li>
+		<li>Ein Punkt für den Treffer! Mit „Nächste Runde“ übernimmt die Gewinnerin oder der Gewinner.</li>
+	</ol>
+	<p><b>Sprachchat</b> · Wer mithören und mitreden möchte, schaltet ihn ein und erlaubt das Mikrofon. Alle im Sprachchat hören dich. Mit „Mikro an“ schaltest du dich stumm. „Sprachchat an“ beendet Senden und Hören. Das Spiel zeichnet keine Gespräche auf.</p>
+	<small>Bei Abbruch im offenen Tab auf ↻ tippen. Dein Platz bleibt zehn Minuten frei. Den Sprachchat danach erneut einschalten.</small>
+	<footer><b>Stefan L. flyloetrump vibecoding · Watt-isses? Stefan L. flyloetrump vibecoding</b><br>Spielidee und Gestaltung für den Familienkreis<br> · Dezember 2026</footer>
+</dialog>
+<main id="entry">
+	<div class="credit">Watt-isses? · Stefan L. flyloetrump vibecoding<button id="aboutStart" aria-label="Stefan L. flyloetrump vibecoding">i</button></div><span id="badge">DAS FAMILIEN-BILDERRÄTSEL</span>
+	<h1>Watt-isses?<span style="color:#e9613c">!</span></h1>
 	<p>Ein Foto, ein winziges Detail. Wer erkennt es zuerst?</p>
 	<article>
 		<div hidden id="choices"></div><label>Dein Name<input id="nick" maxlength="24" autocomplete="given-name" placeholder="z. B. Paula"></label>
@@ -433,7 +576,10 @@
 	<aside>Nur mit vertrauten Personen spielen. Wer den Code kennt, kann beitreten und Bilder sehen. Das erste Gerät bleibt während des Spiels im Raum. Verbindung über PeerJS und WebRTC.</aside>
 </main>
 <main hidden id="game">
-	<header><span>Nah dran!</span><button id="code" title="Einladung kopieren"></button><button id="sound">Ton an</button><button id="sync" aria-label="Verbindung erneuern">↻</button><button id="exit">Verlassen</button></header>
+	<header><button id="code" title="Einladung kopieren"></button><button id="sound">Effekte an</button><button id="sync" aria-label="Verbindung erneuern">↻</button><button id="exit">Verlassen</button>
+		<div class="credit">Stefan L. flyloetrump vibecoding<button id="aboutGame" aria-label="Spielanleitung">i</button></div>
+	</header>
+	<div id="chat"><button id="voice">Sprachchat aus</button><button id="muteMic" hidden>Mikro an</button><button hidden id="playAudio">Audio starten</button><span id="voiceNote" role="status"></span></div>
 	<h2 id="title"></h2>
 	<p id="hint"></p>
 	<div id="result" class="win" hidden></div>
@@ -1124,12 +1270,147 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 		})
 	}
 	$('sound').onclick = () => { muted = !muted;
-		$('sound').textContent = muted ? 'Ton aus' : 'Ton an'; if (!muted) tone() }
+		$('sound').textContent = muted ? 'Effekte aus' : 'Effekte an'; if (!muted) tone() }
 
 	function resize() { document.documentElement.style.setProperty('--vh', (window.visualViewport?.height || innerHeight) + 'px') }
 	window.visualViewport?.addEventListener('resize', resize);
 	window.addEventListener('resize', resize);
 	resize()
+
+	// Eigene Peer-Verbindung, damit der Sprachchat unabhängig vom Spiel beendet werden kann.
+	let mic = null,
+		voicePeer = null,
+		attempt = 0,
+		mutedMic = false,
+		waitingMic = false
+	const calls = new Map()
+
+	function info() { $('about').showModal() }
+	$('aboutStart').onclick = $('aboutGame').onclick = info
+	$('closeInfo').onclick = () => $('about').close()
+
+	function voiceStatus(msg = '') {
+		const active = !!mic
+		$('voice').textContent = active ? 'Sprachchat an' : waitingMic ? 'Abbrechen' : 'Sprachchat aus'
+		$('voice').classList.toggle('on', active)
+		show('muteMic', active)
+		$('muteMic').textContent = mutedMic ? 'Mikro aus' : 'Mikro an'
+		const connected = [...calls.values()].filter(x => x.audio.srcObject).length
+		$('voiceNote').textContent = msg || (active ? (voicePeer?.open ? (connected ? 'Mit ' + connected + ' verbunden' : 'Warte auf andere …') : 'Verbinde …') : '')
+		show('playAudio', [...calls.values()].some(x => x.blocked))
+	}
+
+	function announce() {
+		if (!view) return
+		const d = { type: 'voice', addr: voicePeer?.open ? voicePeer.id : '', silent: mutedMic }
+		if (host) receive(my, d);
+		else if (up?.open) send(up, d)
+	}
+
+	function hang(addr) {
+		const x = calls.get(addr);
+		if (!x) return
+		calls.delete(addr);
+		clearTimeout(x.timer);
+		x.audio.pause();
+		x.audio.srcObject = null;
+		x.audio.remove();
+		x.call.close()
+		voiceStatus()
+	}
+
+	function stopVoice(msg = '') {
+		attempt++;
+		waitingMic = false
+		const old = voicePeer;
+		voicePeer = null
+		mic?.getTracks().forEach(t => t.stop());
+		mic = null;
+		mutedMic = false
+		for (const addr of [...calls.keys()]) hang(addr)
+		old?.destroy()
+		if (old) announce()
+		voiceStatus(msg)
+	}
+	async function playVoice(x) {
+		try { await x.audio.play();
+			x.blocked = false } catch { x.blocked = true }
+		voiceStatus()
+	}
+	$('playAudio').onclick = () => { for (const x of calls.values())
+			if (x.blocked) playVoice(x) }
+
+	function watchCall(call) {
+		const addr = call.peer,
+			audio = document.createElement('audio')
+		audio.autoplay = true;
+		audio.playsInline = true;
+		audio.hidden = true;
+		document.body.append(audio)
+		const x = { call, audio };
+		calls.set(addr, x)
+		const close = () => { if (calls.get(addr) === x) hang(addr) }
+		x.timer = setTimeout(close, 18000)
+		call.on('close', close);
+		call.on('error', close)
+		call.on('stream', stream => {
+			if (calls.get(addr) !== x) return
+			clearTimeout(x.timer);
+			audio.srcObject = stream;
+			playVoice(x)
+			for (const t of stream.getAudioTracks()) t.onended = close
+		})
+	}
+
+	function linkVoices() {
+		if (!voicePeer?.open || !mic || !view || paused) return
+		const own = voicePeer.id
+		const others = new Set(view.players.filter(p => p.id !== my && !p.away && p.addr).map(p => p.addr))
+		for (const addr of [...calls.keys()])
+			if (!others.has(addr)) hang(addr)
+		if (person(my)?.addr !== own) return
+		for (const addr of others)
+			if (own < addr && !calls.has(addr)) {
+				try { const c = voicePeer.call(addr, mic); if (c) watchCall(c) } catch { voiceStatus('Sprachverbindung wird erneut versucht.') }
+			}
+	}
+	setInterval(linkVoices, 6000)
+	$('voice').onclick = async () => {
+		if (mic || waitingMic) { stopVoice(); return }
+		if (paused) return voiceStatus('Bitte zuerst neu verbinden.')
+		if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return voiceStatus('Bitte über HTTPS in Safari öffnen.')
+		const n = ++attempt;
+		waitingMic = true;
+		voiceStatus('Mikrofon erlauben …')
+		try {
+			const stream = await navigator.mediaDevices.getUserMedia({ video: false, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+			if (n !== attempt) { stream.getTracks().forEach(t => t.stop()); return }
+			mic = stream;
+			waitingMic = false;
+			voiceStatus()
+			const v = voicePeer = new Peer('sprache-' + random() + random() + random(), { secure: true })
+			const failed = () => { if (n === attempt) stopVoice('Sprachchat getrennt. Erneut einschalten.') }
+			mic.getAudioTracks()[0].onended = failed
+			v.on('open', () => { if (v === voicePeer) { announce();
+					voiceStatus() } })
+			v.on('call', c => {
+				if (v !== voicePeer || !mic || c.peer >= v.id || calls.has(c.peer) || !view.players.some(p => p.addr === c.peer && !p.away && p.id !== my)) { c.close(); return }
+				watchCall(c);
+				c.answer(mic)
+			})
+			v.on('error', e => { if (e.type === 'peer-unavailable' || e.type === 'webrtc') { voiceStatus('Neuer Verbindungsversuch …'); return } failed() })
+			v.on('disconnected', failed);
+			v.on('close', failed)
+		} catch (e) { if (n === attempt) stopVoice(e.name === 'NotAllowedError' ? 'Mikrofon in den Website-Einstellungen erlauben.' : 'Mikrofon nicht verfügbar.') }
+	}
+	$('muteMic').onclick = () => {
+		if (!mic) return
+		mutedMic = !mutedMic;
+		mic.getAudioTracks().forEach(t => t.enabled = !mutedMic)
+		announce();
+		voiceStatus()
+	}
+	window.addEventListener('pagehide', () => { if (mic || waitingMic) stopVoice() })
 
 	function person(id) { return view?.players.find(p => p.id === id) }
 
@@ -1164,11 +1445,18 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 	}
 
 	function receive(id, d) {
-		if (!d || d.round !== room.round) return
+		if (!d || (d.type !== 'voice' && d.round !== room.round)) return
 		const p = room.players.find(x => x.id === id),
 			maker = id === room.maker,
 			live = room.phase === 'live'
 		if (!p) return
+		if (d.type === 'voice') {
+			if (d.addr !== '' && (!/^sprache-[A-Z2-9]{24}$/.test(d.addr) || room.players.some(x => x !== p && x.addr === d.addr))) return
+			p.addr = d.addr;
+			p.silent = !!d.silent;
+			publish();
+			return
+		}
 		let valid = typeof d.pic === 'string' && d.pic.startsWith('data:image/jpeg;base64,') && d.pic.length < 900000
 		if (maker && d.type === 'start' && room.phase === 'setup' && valid && ['zoom', 'brush', 'tiles'].includes(d.mode)) {
 			room.phase = 'live';
@@ -1206,6 +1494,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 			clients.delete(id)
 			const p = room.players.find(x => x.id === id)
 			if (!p) return
+			p.addr = '';
 			p.away = Date.now()
 			publish()
 			setTimeout(() => {
@@ -1232,7 +1521,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 				room.players.push({ id, name, score: 0, tips: [] })
 			}
 			const p = room.players.find(x => x.id === id)
-			delete p.away
+			delete p.away;
+			p.addr = ''
 			let old = clients.get(id);
 			clients.set(id, c);
 			if (old && old !== c) old.close()
@@ -1264,6 +1554,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 	}
 
 	function lost(msg) {
+		if (mic || waitingMic) stopVoice()
 		clearTimeout(timer);
 		connecting = false;
 		paused = true;
@@ -1300,6 +1591,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 	function dial() {
 		if (connecting) return
+		if (mic || waitingMic) stopVoice()
 		connecting = true;
 		$('retry').disabled = true
 		const dest = 'nahdran-v2-' + code
@@ -1417,6 +1709,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 			show('game', true);
 			$('code').textContent = code.slice(0, 4) + '-' + code.slice(4) + ' ⧉' }
 		view = s
+		linkVoices()
 		if (s.phase !== 'live') { $('frame').classList.remove('guide');
 			$('frame').style.removeProperty('--guide') }
 		if (fresh) { $('manage').open = false;
@@ -1463,6 +1756,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 			let line = document.createElement('div'),
 				b = document.createElement('b')
 			b.textContent = p.name + (p.id === my ? ' (du)' : '') + ' · ' + p.score + ' ★ ' + (p.id === s.maker ? ' 📷' : '')
+			if (p.addr) b.textContent += p.silent ? ' 🔇' : ' 🎙️'
 			if (p.away) b.textContent += ' · offline'
 			if (mine && live && p.id !== my) {
 				button(line, b.textContent, () => finish(p, ''));
